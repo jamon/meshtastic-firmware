@@ -696,10 +696,16 @@ void Router::perhapsHandleReceived(meshtastic_MeshPacket *p)
         packetPool.release(p);
         return;
     }
+    meshtastic_NodeInfoLite const *to_node = nodeDB->getMeshNode(p->to);
+    if (to_node != NULL && to_node->is_ignored) {
+        LOG_DEBUG("Ignore msg, to 0x%x is ignored", p->to);
+        packetPool.release(p);
+        return;
+    }
 
     meshtastic_NodeInfoLite const *node = nodeDB->getMeshNode(p->from);
     if (node != NULL && node->is_ignored) {
-        LOG_DEBUG("Ignore msg, 0x%x is ignored", p->from);
+        LOG_DEBUG("Ignore msg, from 0x%x is ignored", p->from);
         packetPool.release(p);
         return;
     }
